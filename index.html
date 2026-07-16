@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>公安院校案例管理系统</title>
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- 全屏多色高斯模糊动效背景 -->
+    <div class="bg-canvas">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+        <div class="blob blob-4"></div>
+        <div class="blob blob-5"></div>
+    </div>
+
+    <div class="app-container">
+        <!-- 侧边栏 -->
+        <aside class="sidebar" id="sidebar">
+            <button class="sidebar-toggle" onclick="toggleSidebar()" title="折叠侧边栏">
+                <i class="fas fa-chevron-left"></i>
+            </button>
+            <div class="logo">
+                <img src="logo.png" alt="Logo" class="logo-img">
+                <span>案例管理系统</span>
+            </div>
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active" data-page="dashboard">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>概览统计</span>
+                </a>
+                <a href="#" class="nav-item" data-page="upload">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <span>案例上传</span>
+                </a>
+                <a href="#" class="nav-item" id="nav-preview" data-page="preview">
+                    <i class="fas fa-clipboard-check"></i>
+                    <span>入库审核</span>
+                </a>
+                <a href="#" class="nav-item" data-page="library">
+                    <i class="fas fa-database"></i>
+                    <span>案例库</span>
+                </a>
+                <a href="#" class="nav-item" data-page="search">
+                    <i class="fas fa-search"></i>
+                    <span>案例查询</span>
+                </a>
+                <a href="#" class="nav-item" data-page="export">
+                    <i class="fas fa-file-export"></i>
+                    <span>案例导出</span>
+                </a>
+                <a href="#" class="nav-item" id="nav-users" data-page="users">
+                    <i class="fas fa-users"></i>
+                    <span>用户管理</span>
+                </a>
+            </nav>
+            <div class="user-info">
+                <div class="user-info-avatar" id="sidebar-avatar">
+                    <div class="user-avatar-default"><i class="fas fa-user-shield"></i></div>
+                </div>
+                <div class="user-details">
+                    <span class="user-name">系统管理员</span>
+                    <span class="user-role">超级管理员</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <!-- 顶部栏 -->
+            <header class="top-bar">
+                <h1 id="page-title">概览统计</h1>
+                <div class="top-actions">
+                    <div class="notification-wrapper">
+                        <button class="btn-icon" title="通知" onclick="toggleNotifications(event)">
+                            <i class="fas fa-bell"></i>
+                            <span class="badge" id="notification-badge" style="display:none">0</span>
+                        </button>
+                        <div class="notification-panel" id="notification-panel">
+                            <div class="notification-header">
+                                <h4>消息通知</h4>
+                                <div class="notification-header-actions">
+                                    <span class="notification-count" id="notification-count"></span>
+                                    <button class="notification-read-all-btn" id="notification-read-all-btn" onclick="markAllNotificationsRead()" style="display:none">全部已读</button>
+                                </div>
+                            </div>
+                            <div class="notification-list" id="notification-list">
+                                <div class="notification-empty">暂无通知</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="settings-wrapper" style="position:relative;">
+                        <button class="btn-icon" title="设置" onclick="toggleSettingsMenu()">
+                            <i class="fas fa-cog"></i>
+                        </button>
+                        <div class="settings-dropdown" id="settings-dropdown">
+                            <div class="settings-menu-header">
+                                <i class="fas fa-sliders-h"></i> 系统设置
+                            </div>
+                            <div class="settings-menu-item" onclick="toggleTheme()">
+                                <div class="settings-item-left">
+                                    <i class="fas fa-moon" id="theme-icon"></i>
+                                    <span id="theme-label">浅色模式</span>
+                                </div>
+                                <div class="theme-switch" id="theme-switch">
+                                    <div class="theme-switch-thumb"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="btn btn-danger" onclick="logout()">
+                        <i class="fas fa-sign-out-alt"></i>
+                        退出登录
+                    </button>
+                </div>
+            </header>
+
+            <!-- 页面内容 -->
+            <div class="content-wrapper">
+                <!-- 概览统计页面 -->
+                <div id="dashboard-page" class="page active">
+                    <div class="stats-grid">
+                        <div class="stat-card clickable" onclick="navigateToLibrary()">
+                            <div class="stat-icon blue">
+                                <i class="fas fa-folder-open"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3 id="total-cases">1,258</h3>
+                                <p>案例总数</p>
+                            </div>
+                        </div>
+                        <div class="stat-card clickable" onclick="navigateToLibrary('approved')">
+                            <div class="stat-icon green">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3 id="approved-cases">1,156</h3>
+                                <p>已审核案例</p>
+                            </div>
+                        </div>
+                        <div class="stat-card clickable" onclick="navigateToLibrary('pending')">
+                            <div class="stat-icon orange">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3 id="pending-cases">42</h3>
+                                <p>待审核案例</p>
+                            </div>
+                        </div>
+                        <div class="stat-card clickable" onclick="navigateToLibrary(null, true)">
+                            <div class="stat-icon purple">
+                                <i class="fas fa-user-shield"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3 id="desensitized-cases">1,180</h3>
+                                <p>已脱敏案例</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-sections">
+                        <div class="section-card">
+                            <h3>案例类型分布</h3>
+                            <div class="chart-container">
+                                <canvas id="caseTypeChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="section-card">
+                            <div class="trend-header">
+                                <h3>案例趋势统计</h3>
+                                <div class="trend-range-btns">
+                                    <button class="trend-range-btn active" data-range="6m">近6月</button>
+                                    <button class="trend-range-btn" data-range="1y">近1年</button>
+                                    <button class="trend-range-btn" data-range="all">全部</button>
+                                </div>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="monthlyChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="section-card recent-activity">
+                        <h3>最近活动</h3>
+                        <div class="activity-list" id="activity-list">
+                            <!-- 动态生成 -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 案例上传页面 -->
+                <div id="upload-page" class="page">
+                    <div class="upload-container">
+                        <div class="upload-form">
+                            <h3><i class="fas fa-edit"></i> 案例信息</h3>
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label>案例标题 <span class="required">*</span></label>
+                                    <input type="text" id="case-title" placeholder="请输入案例标题">
+                                </div>
+                                <div class="form-group">
+                                    <label>案例类型 <span class="required">*</span></label>
+                                    <select id="case-type">
+                                        <option value="">请选择</option>
+                                        <option value="criminal">刑事案件</option>
+                                        <option value="civil">民事案件</option>
+                                        <option value="administrative">行政案件</option>
+                                        <option value="traffic">交通事故</option>
+                                        <option value="cyber">网络安全</option>
+                                        <option value="drug">毒品案件</option>
+                                        <option value="economic">经济犯罪</option>
+                                        <option value="other">其他</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>案发地点</label>
+                                    <input type="text" id="case-location" placeholder="请输入案发地点">
+                                </div>
+                                <div class="form-group">
+                                    <label>案发时间</label>
+                                    <input type="date" id="case-date">
+                                </div>
+                                <div class="form-group">
+                                    <label>关键词</label>
+                                    <input type="text" id="case-keywords" placeholder="请输入关键词，用逗号分隔">
+                                </div>
+                            </div>
+                            
+                            <!-- 案例内容 -->
+                            <div class="form-group">
+                                <div class="content-label-row">
+                                    <label><i class="fas fa-file-alt"></i> 案例内容</label>
+                                    <label class="import-file-label">
+                                        <i class="fas fa-file-import"></i> 从文档导入
+                                        <input type="file" id="import-doc-input" accept=".pdf,.doc,.docx" style="display:none" onchange="handleDocImport(this)">
+                                    </label>
+                                </div>
+                                <div class="content-editor-wrapper" id="content-editor-wrapper">
+                                    <textarea id="case-content" rows="12" placeholder="请输入完整的案例内容（脱敏后的正文）&#10;&#10;提示：支持从 Word/PDF 文档导入内容，点击右上角"从文档导入"按钮" style="display:none;"></textarea>
+                                    <div id="case-content-display" class="content-display" contenteditable="true"></div>
+                                </div>
+                            </div>
+                            
+                            <!-- 案例描述 -->
+                            <div class="form-group">
+                                <label><i class="fas fa-align-left"></i> 案例描述</label>
+                                <textarea id="case-description" rows="4" placeholder="请输入案例详细描述（摘要）"></textarea>
+                            </div>
+                            
+                            <!-- 附件上传与上传队列 -->
+                            <div class="upload-section-wrapper">
+                                <div class="form-group upload-group">
+                                    <label><i class="fas fa-paperclip"></i> 附件上传</label>
+                                    <div class="upload-area compact" id="upload-area">
+                                        <i class="fas fa-cloud-upload-alt"></i>
+                                        <p>拖拽文件到此处或点击上传</p>
+                                        <span>支持 PDF、Word、图片等格式，单个文件不超过 50MB</span>
+                                        <input type="file" id="file-input" multiple accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.mp4,.avi">
+                                        <button class="btn btn-primary btn-sm" onclick="document.getElementById('file-input').click()">
+                                            选择文件
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="upload-queue" id="upload-queue">
+                                    <h4><i class="fas fa-list"></i> 上传队列</h4>
+                                    <div class="queue-list" id="queue-list"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="form-actions">
+                                <button class="btn btn-secondary" onclick="resetForm()"><i class="fas fa-undo"></i> 重置</button>
+                                <button class="btn btn-accent" onclick="autoGenerateCase()"><i class="fas fa-magic"></i> AI 自动生成</button>
+                                <button class="btn btn-primary" onclick="uploadCase()"><i class="fas fa-upload"></i> 上传案例</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 入库审核页面 -->
+                <div id="preview-page" class="page">
+                    <div class="preview-container">
+                        <div class="preview-sidebar">
+                            <h3>待审核案例</h3>
+                            <div class="preview-list" id="preview-list">
+                                <!-- 动态生成 -->
+                            </div>
+                        </div>
+                        <div class="preview-content">
+                            <div class="preview-toolbar">
+                                <div class="desensitize-options">
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" id="mask-name" checked>
+                                        <span>姓名脱敏</span>
+                                    </label>
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" id="mask-id" checked>
+                                        <span>身份证号</span>
+                                    </label>
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" id="mask-phone" checked>
+                                        <span>手机号</span>
+                                    </label>
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" id="mask-address" checked>
+                                        <span>地址信息</span>
+                                    </label>
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" id="mask-plate" checked>
+                                        <span>车牌号</span>
+                                    </label>
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" id="mask-attachment" checked>
+                                        <span>附件脱敏</span>
+                                    </label>
+                                    <div class="option-divider"></div>
+                                    <label class="checkbox-label image-option">
+                                        <input type="checkbox" id="mask-face" checked>
+                                        <span><i class="fas fa-user"></i> 人脸模糊</span>
+                                    </label>
+                                    <label class="checkbox-label image-option">
+                                        <input type="checkbox" id="mask-image-plate" checked>
+                                        <span><i class="fas fa-car"></i> 车牌模糊</span>
+                                    </label>
+                                    <label class="checkbox-label image-option">
+                                        <input type="checkbox" id="mask-table" checked>
+                                        <span><i class="fas fa-table"></i> 表格模糊</span>
+                                    </label>
+                                </div>
+                                <div class="preview-toolbar-actions">
+                                    <button class="btn btn-outline" id="preview-attachment-btn" onclick="openReviewAttachmentPreviewModal()" disabled>
+                                        <i class="fas fa-eye"></i>
+                                        附件脱敏预览
+                                    </button>
+                                    <button class="btn btn-outline" id="attachment-desensitize-btn" onclick="applyAttachmentDesensitization()" disabled>
+                                        <i class="fas fa-paperclip"></i>
+                                        处理附件
+                                    </button>
+                                    <button class="btn btn-primary" id="body-desensitize-btn" onclick="applyDesensitization()">
+                                        <i class="fas fa-magic"></i>
+                                        自动脱敏
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="preview-document" id="preview-document">
+                                <div class="document-placeholder">
+                                    <i class="fas fa-file-alt"></i>
+                                    <p>请选择左侧案例进行预览</p>
+                                </div>
+                            </div>
+                            <!-- 图像脱敏预览区域 -->
+                            <div class="image-desensitize-panel" id="image-desensitize-panel" style="display:none;">
+                                <div class="panel-header">
+                                    <h4><i class="fas fa-image"></i> 图像脱敏预览</h4>
+                                    <span class="image-count" id="image-count">0 张图像</span>
+                                </div>
+                                <div class="image-comparison-container" id="image-comparison-container">
+                                    <!-- 动态生成 -->
+                                </div>
+                            </div>
+                            <div class="preview-actions">
+                                <button class="btn btn-secondary" onclick="rejectCase()">驳回修改</button>
+                                <button class="btn btn-success" onclick="approveCase()">确认入库</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 案例库页面 -->
+                <div id="library-page" class="page">
+                    <div class="library-header">
+                        <div class="filter-bar">
+                            <div class="filter-group">
+                                <select id="filter-type">
+                                    <option value="">所有类型</option>
+                                    <option value="criminal">刑事案件</option>
+                                    <option value="civil">民事案件</option>
+                                    <option value="administrative">行政案件</option>
+                                    <option value="traffic">交通事故</option>
+                                    <option value="cyber">网络安全</option>
+                                    <option value="drug">毒品案件</option>
+                                    <option value="economic">经济犯罪</option>
+                                </select>
+                            </div>
+                            <div class="filter-group">
+                                <select id="filter-status">
+                                    <option value="">所有状态</option>
+                                    <option value="approved">已审核</option>
+                                    <option value="pending">待审核</option>
+                                    <option value="rejected">已驳回</option>
+                                </select>
+                            </div>
+                            <div class="filter-group">
+                                <input type="text" id="filter-keyword" placeholder="关键词搜索">
+                            </div>
+                            <button class="btn btn-primary" onclick="filterCases()">
+                                <i class="fas fa-filter"></i>
+                                筛选
+                            </button>
+                            <button class="btn btn-secondary" onclick="clearFilters()" id="clear-filter-btn" style="display:none;">
+                                <i class="fas fa-times"></i>
+                                清除筛选
+                            </button>
+                        </div>
+                        <div id="active-filter-hint" style="display:none;font-size:13px;color:var(--accent-blue);margin-top:8px;">
+                            <i class="fas fa-filter"></i> <span id="filter-hint-text"></span>
+                        </div>
+                        <div class="view-toggle">
+                            <button class="btn-icon active" data-view="grid">
+                                <i class="fas fa-th-large"></i>
+                            </button>
+                            <button class="btn-icon" data-view="list">
+                                <i class="fas fa-list"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="library-content" id="library-content">
+                        <!-- 动态生成 -->
+                    </div>
+                    <div class="pagination" id="pagination">
+                        <!-- 动态生成 -->
+                    </div>
+                </div>
+
+                <!-- 案例查询页面 -->
+                <div id="search-page" class="page">
+                    <div class="search-container">
+                        <div class="search-box-modern">
+                            <i class="fas fa-search search-icon-inside"></i>
+                            <input type="text" id="search-input" placeholder="输入案例标题、关键词、案例编号等进行搜索">
+                            <button class="btn btn-primary" onclick="performSearch()">搜索</button>
+                        </div>
+                        <div class="advanced-search">
+                            <h4>高级搜索</h4>
+                            <div class="advanced-filters">
+                                <div class="filter-row">
+                                    <div class="filter-item">
+                                        <label>案例类型</label>
+                                        <select id="adv-type">
+                                            <option value="">全部</option>
+                                            <option value="criminal">刑事案件</option>
+                                            <option value="civil">民事案件</option>
+                                            <option value="administrative">行政案件</option>
+                                            <option value="traffic">交通事故</option>
+                                            <option value="cyber">网络安全</option>
+                                            <option value="drug">毒品案件</option>
+                                            <option value="economic">经济犯罪</option>
+                                        </select>
+                                    </div>
+                                    <div class="filter-item">
+                                        <label>时间范围</label>
+                                        <div class="date-range">
+                                            <input type="date" id="date-from">
+                                            <span>至</span>
+                                            <input type="date" id="date-to">
+                                        </div>
+                                    </div>
+                                    <div class="filter-item">
+                                        <label>案发地点</label>
+                                        <input type="text" id="adv-location" placeholder="输入地点">
+                                    </div>
+                                </div>
+                                <div class="filter-row">
+                                    <div class="filter-item">
+                                        <label>涉及人员</label>
+                                        <input type="text" id="adv-person" placeholder="姓名">
+                                    </div>
+                                    <div class="filter-item">
+                                        <label>案件编号</label>
+                                        <input type="text" id="adv-number" placeholder="案件编号">
+                                    </div>
+                                    <div class="filter-item">
+                                        <label>上传人</label>
+                                        <input type="text" id="adv-uploader" placeholder="上传人姓名">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="search-results" id="search-results">
+                        <div class="results-header">
+                            <span id="results-count">共找到 0 个案例</span>
+                            <div class="sort-options">
+                                <div class="custom-select-wrapper">
+                                    <i class="fas fa-sort-amount-down sort-icon"></i>
+                                    <select id="sort-by">
+                                        <option value="relevance">相关度优先</option>
+                                        <option value="date-desc">时间最新</option>
+                                        <option value="date-asc">时间最早</option>
+                                        <option value="views">浏览量最高</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="results-list" id="results-list">
+                            <!-- 动态生成 -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 案例导出页面 -->
+                <div id="export-page" class="page">
+                    <div class="export-layout">
+                        <!-- 上部：已入库案例列表 + 筛选 -->
+                        <div class="export-top">
+                            <div class="export-filter-bar">
+                                <div class="export-filter-group">
+                                    <input type="text" id="export-filter-title" placeholder="案例名称">
+                                </div>
+                                <div class="export-filter-group">
+                                    <input type="text" id="export-filter-keyword" placeholder="关键词">
+                                </div>
+                                <div class="export-filter-group">
+                                    <select id="export-filter-type">
+                                        <option value="">所有类型</option>
+                                        <option value="criminal">刑事案件</option>
+                                        <option value="civil">民事案件</option>
+                                        <option value="administrative">行政案件</option>
+                                        <option value="traffic">交通事故</option>
+                                        <option value="cyber">网络安全</option>
+                                        <option value="drug">毒品案件</option>
+                                        <option value="economic">经济犯罪</option>
+                                        <option value="other">其他</option>
+                                    </select>
+                                </div>
+                                <div class="export-filter-group">
+                                    <input type="text" id="export-filter-uploader" placeholder="发布人">
+                                </div>
+                                <div class="export-filter-group">
+                                    <input type="date" id="export-filter-date-from" title="入库起始时间">
+                                </div>
+                                <span class="export-filter-sep">至</span>
+                                <div class="export-filter-group">
+                                    <input type="date" id="export-filter-date-to" title="入库结束时间">
+                                </div>
+                                <button class="btn btn-primary" onclick="loadExportCases()"><i class="fas fa-filter"></i> 筛选</button>
+                                <button class="btn btn-secondary" onclick="clearExportFilters()"><i class="fas fa-times"></i> 清除</button>
+                            </div>
+                            <div class="export-table-wrap">
+                                <div class="export-table-header">
+                                    <span class="export-select-all">
+                                        <label class="checkbox-label"><input type="checkbox" id="export-select-all" onchange="toggleSelectAllExportCases(this.checked)"><span>全选</span></label>
+                                    </span>
+                                    <span>已选 <strong id="export-selected-count">0</strong> 个案例</span>
+                                </div>
+                                <table class="export-table" id="export-table">
+                                    <thead>
+                                        <tr>
+                                            <th style="width:40px;"></th>
+                                            <th>案例编号</th>
+                                            <th>案例名称</th>
+                                            <th>案件类型</th>
+                                            <th>发布人</th>
+                                            <th>入库时间</th>
+                                            <th style="width:60px;">附件</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="export-table-body">
+                                        <!-- 动态生成 -->
+                                    </tbody>
+                                </table>
+                                <div class="export-empty" id="export-empty" style="display:none;">
+                                    <i class="fas fa-inbox"></i><p>暂无已入库案例</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 下部：预览 + 导出 -->
+                        <div class="export-bottom">
+                            <div class="export-preview-panel">
+                                <h3><i class="fas fa-eye"></i> 导出预览</h3>
+                                <div class="export-preview-content" id="export-preview-content">
+                                    <div class="preview-placeholder">
+                                        <i class="fas fa-file-export"></i>
+                                        <p>请选择案例后预览</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="export-format-panel">
+                                <h3><i class="fas fa-cog"></i> 导出设置</h3>
+                                <div class="export-format-options">
+                                    <label class="export-format-card active" data-format="pdf">
+                                        <input type="radio" name="export-format" value="pdf" checked>
+                                        <div class="format-icon"><i class="fas fa-file-pdf"></i></div>
+                                        <div class="format-name">PDF 文档</div>
+                                        <div class="format-desc">适用于打印和归档</div>
+                                    </label>
+                                    <label class="export-format-card" data-format="word">
+                                        <input type="radio" name="export-format" value="word">
+                                        <div class="format-icon"><i class="fas fa-file-word"></i></div>
+                                        <div class="format-name">Word 文档</div>
+                                        <div class="format-desc">适用于编辑和二次修改</div>
+                                    </label>
+                                </div>
+                                <div class="export-attachment-option">
+                                    <label class="export-checkbox-label">
+                                        <input type="checkbox" id="export-include-attachments">
+                                        <span>包含附件文件</span>
+                                    </label>
+                                    <p class="export-attachment-hint">勾选后将附件与文档一起打包为 ZIP 下载</p>
+                                </div>
+                                <button class="btn btn-primary btn-large export-download-btn" onclick="doExport()" id="export-download-btn" disabled>
+                                    <i class="fas fa-download"></i> 导出下载
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 用户管理页面 -->
+                <div id="users-page" class="page">
+                    <div class="users-header">
+                        <div class="search-box-modern" style="flex: 1; max-width: 500px; margin-bottom: 0;">
+                            <i class="fas fa-search search-icon-inside"></i>
+                            <input type="text" id="user-search" placeholder="搜索用户名、账号或部门...">
+                        </div>
+                        <button class="btn btn-primary" onclick="showAddUserModal()">
+                            <i class="fas fa-plus"></i>
+                            添加用户
+                        </button>
+                    </div>
+                    <div class="users-table-container">
+                        <table class="users-table">
+                            <thead>
+                                <tr>
+                                    <th>用户</th>
+                                    <th>账号</th>
+                                    <th>角色</th>
+                                    <th>部门</th>
+                                    <th>状态</th>
+                                    <th>最后登录</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="users-table-body">
+                                <!-- 动态生成 -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="pagination" id="users-pagination">
+                        <!-- 动态生成 -->
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- 模态框 -->
+    <div class="modal" id="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-title">标题</h3>
+                <button class="btn-close" onclick="closeModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body" id="modal-body">
+                <!-- 动态内容 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 确认弹窗 -->
+    <div class="confirm-overlay" id="confirmOverlay">
+        <div class="confirm-dialog">
+            <div class="confirm-icon" id="confirmIcon">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <div class="confirm-title" id="confirmTitle">确认操作</div>
+            <div class="confirm-message" id="confirmMessage">确定要执行此操作吗？</div>
+            <div class="confirm-actions">
+                <button class="confirm-btn confirm-cancel" id="confirmCancel">取消</button>
+                <button class="confirm-btn confirm-ok" id="confirmOk">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 提示消息 -->
+    <div class="toast" id="toast">
+        <i class="fas fa-check-circle"></i>
+        <span id="toast-message">操作成功</span>
+    </div>
+
+    <!-- 自动脱敏全屏遮罩 -->
+    <div id="desensitizing-overlay" class="desensitizing-overlay" style="display: none;">
+        <div class="desensitizing-spinner"></div>
+        <div class="desensitizing-text">AI 智能脱敏处理中...</div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

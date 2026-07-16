@@ -1,0 +1,15 @@
+services:
+  ai-casebase:
+    # 👇 固定镜像名称（必须写这行，才能强制镜像名）
+    image: jaq-ai-casebase:latest
+    # 👇 从当前目录构建
+    build: .
+    container_name: jaq-ai-casebase
+    restart: always
+    ports:
+      - "7017:5001"
+    volumes:
+      - ./backend:/app/backend
+      - /data/attachment/upload:/data/attachment/upload
+      - /data/ComfyUI/output:/data/ComfyUI/output
+    working_dir: /app/backend

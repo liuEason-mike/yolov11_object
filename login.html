@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录 - 公安院校案例管理系统</title>
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+    <link rel="stylesheet" href="login.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- 全屏多色高斯模糊动效背景 -->
+    <div class="bg-canvas">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+        <div class="blob blob-4"></div>
+        <div class="blob blob-5"></div>
+        <div class="blob blob-6"></div>
+        <div class="blob blob-7"></div>
+        <!-- 浮动光点 -->
+        <div class="particles" id="particles"></div>
+    </div>
+
+    <!-- 居中登录区 -->
+    <div class="login-wrapper">
+        <div class="login-card" id="loginCard">
+            <!-- 边缘高斯模糊色块动效 -->
+            <div class="border-glow">
+                <div class="glow-blob glow-1"></div>
+                <div class="glow-blob glow-2"></div>
+                <div class="glow-blob glow-3"></div>
+                <div class="glow-blob glow-4"></div>
+            </div>
+            <!-- 玻璃折射高光层 -->
+            <div class="glass-shine"></div>
+
+            <!-- 品牌区 -->
+            <div class="card-brand">
+                <div class="brand-icon-wrap">
+                    <div class="brand-icon brand-icon-large">
+                        <img src="logo.png" alt="Logo" class="brand-logo-img">
+                    </div>
+                    <div class="icon-pulse"></div>
+                </div>
+                <div class="brand-text">
+                    <h1>公安院校<br>案例管理系统</h1>
+                </div>
+            </div>
+
+            <!-- 分隔线 -->
+            <div class="glass-divider"></div>
+
+            <!-- 登录表头 -->
+            <div class="login-header">
+                <h2>欢迎回来</h2>
+            </div>
+
+            <!-- 登录表单 -->
+            <form class="login-form" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label>
+                        <i class="fas fa-user-shield"></i>
+                        账号
+                    </label>
+                    <div class="input-group">
+                        <i class="fas fa-user"></i>
+                        <input type="text" id="username" placeholder="请输入您的账号" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>
+                        <i class="fas fa-lock"></i>
+                        密码
+                    </label>
+                    <div class="input-group">
+                        <i class="fas fa-key"></i>
+                        <input type="password" id="password" placeholder="请输入您的密码" required>
+                        <button type="button" class="toggle-password" onclick="togglePassword()">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="form-options">
+                    <label class="checkbox-label">
+                        <span class="custom-checkbox">
+                            <input type="checkbox" id="remember">
+                            <span class="checkmark"></span>
+                        </span>
+                        <span>记住我</span>
+                    </label>
+                    <a href="#" onclick="forgotPassword()">忘记密码？</a>
+                </div>
+                <button type="submit" class="btn-login">
+                    <span>登 录</span>
+                    <i class="fas fa-arrow-right"></i>
+                </button>
+            </form>
+
+            <!-- 分隔线 -->
+            <div class="glass-divider"></div>
+
+            <!-- 安全徽章 -->
+            <div class="security-badges">
+                <div class="security-badge">
+                    <div class="badge-icon"><i class="fas fa-lock"></i></div>
+                    <span>SSL加密</span>
+                </div>
+                <div class="security-badge">
+                    <div class="badge-icon"><i class="fas fa-fingerprint"></i></div>
+                    <span>身份认证</span>
+                </div>
+                <div class="security-badge">
+                    <div class="badge-icon"><i class="fas fa-database"></i></div>
+                    <span>数据安全</span>
+                </div>
+            </div>
+
+            <!-- 页脚 -->
+            <div class="login-footer">
+                <div class="theme-toggle-login" onclick="toggleLoginTheme()">
+                    <i class="fas fa-moon" id="theme-icon"></i>
+                    <span id="theme-label">浅色模式</span>
+                </div>
+                <p>公安院校专用系统，未经授权禁止访问</p>
+                <p class="copyright">© 2024 公安院校案例管理系统 v1.0</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast 提示 -->
+    <div class="toast" id="toast">
+        <i class="fas fa-check-circle"></i>
+        <span id="toast-message">操作成功</span>
+    </div>
+
+    <script>
+        // 恢复主题
+        (function() {
+            const saved = localStorage.getItem('theme') || 'dark';
+            document.documentElement.setAttribute('data-theme', saved);
+            updateLoginThemeUI(saved);
+        })();
+
+        function toggleLoginTheme() {
+            const html = document.documentElement;
+            const isLight = html.getAttribute('data-theme') === 'light';
+            const newTheme = isLight ? 'dark' : 'light';
+            html.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateLoginThemeUI(newTheme);
+        }
+
+        function updateLoginThemeUI(theme) {
+            const icon = document.getElementById('theme-icon');
+            const label = document.getElementById('theme-label');
+            if (icon && label) {
+                if (theme === 'light') {
+                    icon.className = 'fas fa-sun';
+                    label.textContent = '深色模式';
+                } else {
+                    icon.className = 'fas fa-moon';
+                    label.textContent = '浅色模式';
+                }
+            }
+        }
+
+        // 生成浮动光点粒子
+        (function() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 40; i++) {
+                const dot = document.createElement('div');
+                dot.className = 'particle';
+                dot.style.left = Math.random() * 100 + '%';
+                dot.style.top = (60 + Math.random() * 40) + '%';
+                const size = Math.random() * 3 + 1;
+                dot.style.width = size + 'px';
+                dot.style.height = size + 'px';
+                dot.style.animationDelay = Math.random() * 10 + 's';
+                dot.style.animationDuration = (Math.random() * 8 + 8) + 's';
+                container.appendChild(dot);
+            }
+        })();
+
+        // 卡片鼠标3D倾斜
+        const card = document.getElementById('loginCard');
+        card.addEventListener('mousemove', function(e) {
+            const rect = card.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            const centerX = rect.width / 2;
+            const centerY = rect.height / 2;
+            const rotateX = (y - centerY) / centerY * -3;
+            const rotateY = (x - centerX) / centerX * 3;
+            card.style.transform = `perspective(1200px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+        });
+        card.addEventListener('mouseleave', function() {
+            card.style.transform = 'perspective(1200px) rotateX(0) rotateY(0)';
+        });
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+            
+            if (!username || !password) {
+                showToast('请填写账号和密码', 'error');
+                return;
+            }
+
+            const btn = document.querySelector('.btn-login');
+            btn.classList.add('loading');
+            btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i><span>验证中...</span>';
+            btn.disabled = true;
+            
+            try {
+                // 使用相对路径，自动适配开发和生产环境
+                const apiBase = '/api';
+                
+                console.log('正在连接:', `${apiBase}/auth/login`);
+
+                const res = await fetch(`${apiBase}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ account: username, password })
+                });
+                const data = await res.json();
+
+                if (data.ok) {
+                    localStorage.setItem('token', data.token);
+                    localStorage.setItem('user', JSON.stringify(data.user));
+                    showToast('登录成功，正在跳转...');
+                    setTimeout(() => { window.location.href = 'index.html'; }, 1500);
+                } else {
+                    showToast(data.msg || '登录失败', 'error');
+                    btn.classList.remove('loading');
+                    btn.innerHTML = '<span>登 录</span><i class="fas fa-arrow-right"></i>';
+                    btn.disabled = false;
+                }
+            } catch (err) {
+                console.error('登录请求失败:', err);
+                let errorMsg = '网络错误，请检查服务器连接';
+                if (err.message.includes('Failed to fetch')) {
+                    errorMsg = '无法连接到服务器，请确认后端服务已启动 (端口 5001)';
+                }
+                showToast(errorMsg, 'error');
+                btn.classList.remove('loading');
+                btn.innerHTML = '<span>登 录</span><i class="fas fa-arrow-right"></i>';
+                btn.disabled = false;
+            }
+        }
+
+        function togglePassword() {
+            const passwordInput = document.getElementById('password');
+            const toggleBtn = document.querySelector('.toggle-password i');
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleBtn.className = 'fas fa-eye-slash';
+            } else {
+                passwordInput.type = 'password';
+                toggleBtn.className = 'fas fa-eye';
+            }
+        }
+
+        function forgotPassword() {
+            showModal('找回密码', `
+                <p>请联系系统管理员重置密码</p>
+                <div style="margin-top: 16px; display: flex; flex-direction: column; gap: 10px;">
+                    <div class="contact-item">
+                        <i class="fas fa-phone"></i>
+                        <span>联系电话：010-12345678</span>
+                    </div>
+                    <div class="contact-item">
+                        <i class="fas fa-envelope"></i>
+                        <span>邮箱：admin@police.edu.cn</span>
+                    </div>
+                </div>
+                <div style="margin-top: 28px; text-align: right;">
+                    <button class="btn-glass" onclick="closeModal()">知道了</button>
+                </div>
+            `);
+        }
+
+        function showModal(title, content) {
+            const modal = document.createElement('div');
+            modal.className = 'modal-overlay active';
+            modal.id = 'temp-modal';
+            modal.onclick = function(e) { if (e.target === modal) closeModal(); };
+            modal.innerHTML = `
+                <div class="modal-card">
+                    <div class="modal-card-header">
+                        <h3><i class="fas fa-key" style="margin-right:8px;opacity:0.7;"></i>${title}</h3>
+                        <button class="modal-close" onclick="closeModal()">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <div class="modal-card-body">
+                        ${content}
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('temp-modal');
+            if (modal) modal.remove();
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toast-message');
+            toastMessage.textContent = message;
+            toast.className = 'toast show' + (type === 'error' ? ' error' : '');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
